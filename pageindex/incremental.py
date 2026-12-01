@@ -70,9 +70,11 @@ def get_changed_structure_paths(changed_nodes: List[Dict[str, Any]]) -> List[str
     Returns:
         List of structure path strings.
     """
+    seen = set()
     paths = []
     for node in changed_nodes:
         structure = node.get('structure')
-        if structure:
+        if structure and structure not in seen:
+            seen.add(structure)
             paths.append(structure)
     return paths
