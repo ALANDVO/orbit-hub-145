@@ -213,3 +213,66 @@ def test_detect_changed_sections_deleted_section():
     changed = detect_changed_sections(doc_v1, doc_v2)
     assert len(changed) == 1
     assert 'Section 1.2' in [n['title'] for n in changed]
+
+
+def test_has_changed_sections():
+    """Test has_changed_sections detects changes and no-changes cases."""
+    from pageindex.incremental import has_changed_sections, detect_changed_sections
+    from pageindex.utils import get_leaf_nodes, list_to_tree
+
+    # Case 1: One section changed
+    flat_v1 = [
+        {'structure': '1', 'title': 'Chapter 1', 'page': 1},
+        {'structure': '1.1', 'title': 'Section 1.1', 'page': 2},
+        {'structure': '2', 'title': 'Chapter 2', 'page': 10},
+    ]
+    tree_v1 = list_to_tree(flat_v1)
+    leaf_v1 = get_leaf_nodes(tree_v1)
+
+    flat_v2 = [
+        {'structure': '1', 'title': 'Chapter 1', 'page': 1},
+        {'structure': '1.1', 'title': 'Section 1.1 MODIFIED', 'page': 3},
+        {'structure': '2', 'title': 'Chapter 2', 'page': 10},
+    ]
+    tree_v2 = list_to_tree(flat_v2)
+    leaf_v2 = get_leaf_nodes(tree_v2)
+
+    doc_v1 = {'leaf_nodes': leaf_v1}
+    doc_v2 = {'leaf_nodes': leaf_v2}
+
+    assert has_changed_sections(doc_v1, doc_v2) is True
+    changed = detect_changed_sections(doc_v1, doc_v2)
+    assert len(changed) == 2
+
+    # Case 2: No changes
+    assert has_changed_sections(doc_v1, doc_v1) is False
+
+    # Case 3: Added section
+    flat_v3 = [
+        {'structure': '1', 'title': 'Chapter 1', 'page': 1},
+        {'structure': '1.1', 'title': 'Section 1.1', 'page': 2},
+    ]
+    tree_v3 = list_to_tree(flat_v3)
+    leaf_v3 = get_leaf_nodes(tree_v3)
+
+    flat_v4 = [
+        {'structure': '1', 'title': 'Chapter 1', 'page': 1},
+        {'structure': '1.1', 'title': 'Section 1.1', 'page': 2},
+        {'structure': '1.2', 'title': 'Section 1.2', 'page': 4},
+    ]
+    tree_v4 = list_to_tree(flat_v4)
+    leaf_v4 = get_leaf_nodes(tree_v4)
+
+    doc_v3 = {'leaf_nodes': leaf_v3}
+    doc_v4 = {'leaf_nodes': leaf_v4}
+
+    assert has_changed_sections(doc_v3, doc_v4) is True
+    changed = detect_changed_sections(doc_v3, doc_v4)
+    assert len(changed) == 1
+    assert 'Section 1.2' in [n['title'] for n in changed]
+
+    # Case 4: Deleted section
+    assert has_changed_sections(doc_v4, doc_v3) is True
+    changed = detect_changed_sections(doc_v4, doc_v3)
+    assert len(changed) == 1
+    assert 'Section 1.2' in [n['title'] for n in changed]

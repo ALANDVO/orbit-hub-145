@@ -78,3 +78,21 @@ def get_changed_structure_paths(changed_nodes: List[Dict[str, Any]]) -> List[str
             seen.add(structure)
             paths.append(structure)
     return paths
+
+
+
+def has_changed_sections(old_doc: Dict[str, Any], new_doc: Dict[str, Any]) -> bool:
+    """Check if any sections have changed between two document versions.
+
+    Returns True if detect_changed_sections would return a non-empty list,
+    False otherwise. This is a convenience wrapper for quick change detection.
+
+    Args:
+        old_doc: Document dictionary with 'leaf_nodes' field.
+        new_doc: Document dictionary with 'leaf_nodes' field.
+
+    Returns:
+        True if any sections have changed, False otherwise.
+    """
+    changed = detect_changed_sections(old_doc, new_doc)
+    return len(changed) > 0
