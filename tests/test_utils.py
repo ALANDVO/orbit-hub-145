@@ -133,11 +133,13 @@ def test_detect_changed_sections_one_changed():
     doc_v1 = {'leaf_nodes': leaf_v1}
     doc_v2 = {'leaf_nodes': leaf_v2}
     
-    changed = detect_changed_sections(doc_v1, doc_v2)
+    changed, changed_paths = detect_changed_sections(doc_v1, doc_v2)
     assert len(changed) == 2
     titles = [n['title'] for n in changed]
     assert 'Section 1.1' in titles
     assert 'Section 1.1 MODIFIED' in titles
+    # New: verify structure paths are returned
+    assert '1.1' in changed_paths
 
 
 def test_detect_changed_sections_no_changes():
@@ -155,8 +157,9 @@ def test_detect_changed_sections_no_changes():
     doc1 = {'leaf_nodes': leaf_nodes}
     doc2 = {'leaf_nodes': leaf_nodes}
     
-    changed = detect_changed_sections(doc1, doc2)
+    changed, changed_paths = detect_changed_sections(doc1, doc2)
     assert len(changed) == 0
+    assert len(changed_paths) == 0
 
 
 def test_detect_changed_sections_added_section():
@@ -182,9 +185,11 @@ def test_detect_changed_sections_added_section():
     doc_v1 = {'leaf_nodes': leaf_v1}
     doc_v2 = {'leaf_nodes': leaf_v2}
     
-    changed = detect_changed_sections(doc_v1, doc_v2)
+    changed, changed_paths = detect_changed_sections(doc_v1, doc_v2)
     assert len(changed) == 1
     assert 'Section 1.2' in [n['title'] for n in changed]
+    # New: verify structure paths are returned
+    assert '1.2' in changed_paths
 
 
 def test_detect_changed_sections_deleted_section():
@@ -210,6 +215,8 @@ def test_detect_changed_sections_deleted_section():
     doc_v1 = {'leaf_nodes': leaf_v1}
     doc_v2 = {'leaf_nodes': leaf_v2}
     
-    changed = detect_changed_sections(doc_v1, doc_v2)
+    changed, changed_paths = detect_changed_sections(doc_v1, doc_v2)
     assert len(changed) == 1
     assert 'Section 1.2' in [n['title'] for n in changed]
+    # New: verify structure paths are returned
+    assert '1.2' in changed_paths
